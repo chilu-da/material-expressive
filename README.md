@@ -1,2 +1,3 @@
 # material-expressive
-Material 3 Expressive web application
+AI作なのにそれっぽくない
+https://chilu-da.github.io/material-expressive/
