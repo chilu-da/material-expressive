@@ -24,6 +24,7 @@ const menuButton = document.querySelector('#menu-button');
 const backButton = document.querySelector('#back-button');
 const closeMenu = document.querySelector('#close-menu');
 let previousRoute = 'home';
+const routeStates = new Map();
 let state;
 let route = 'home';
 let filter = 'all';
@@ -71,8 +72,11 @@ function navigate(moveFocus = true) {
   const hash = location.hash.slice(1);
   const next = Object.hasOwn(titles, hash) ? hash : 'home';
   if (next !== route) {
-    filter = 'all';
-    query = '';
+    if (route !== 'settings') routeStates.set(route, { filter, query, sort, scroll: window.scrollY });
+    const saved = routeStates.get(next);
+    filter = saved?.filter || 'all';
+    query = saved?.query || '';
+    sort = saved?.sort || 'newest';
   }
   if (next === 'settings' && route !== 'settings') previousRoute = route;
   route = next;
@@ -89,7 +93,7 @@ function navigate(moveFocus = true) {
   });
   if (state) render();
   if (moveFocus) {
-    window.scrollTo(0, 0);
+    window.scrollTo(0, routeStates.get(route)?.scroll || 0);
     title.focus({ preventScroll: true });
   }
 }
@@ -418,8 +422,9 @@ function openComposer(previous) {
         sheet.close();
         filter = 'all';
         sort = 'newest';
+        routeStates.delete('home');
         if (route !== 'home') location.hash = 'home';
-        else render();
+        else { render(); window.scrollTo(0, 0); }
       } else {
         renderEntries();
         openDetail(id, true);
