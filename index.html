@@ -3,35 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7faf6">
+  <meta name="theme-color" content="#1F2021">
   <title>喫茶手帖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preload" href="assets/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
   <script src="storage.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="app">
-    <aside class="rail">
-      <a class="brand" href="#home" aria-label="喫茶手帖の記録">
-        <span class="brand-mark"><span class="symbol" aria-hidden="true">coffee</span></span>
-        <span>喫茶手帖</span>
-      </a>
-      <nav class="navigation" aria-label="メイン">
-        <a href="#home"><span class="nav-icon symbol" aria-hidden="true">folder_open</span><span>記録</span></a>
-        <a href="#search"><span class="nav-icon symbol" aria-hidden="true">search</span><span>探す</span></a>
-        <a href="#keep"><span class="nav-icon symbol" aria-hidden="true">bookmark</span><span>お気に入り</span></a>
-        <a href="#settings" class="settings-link"><span class="nav-icon symbol" aria-hidden="true">settings</span><span>設定</span></a>
-      </nav>
-    </aside>
     <main class="main" id="main">
       <header class="page-header">
-        <h1 id="page-title" tabindex="-1">記録</h1>
+        <div class="header-leading">
+          <button class="icon-button" type="button" id="menu-button" aria-label="メニューを開く" aria-controls="navigation-drawer" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+          <button class="icon-button" type="button" id="back-button" aria-label="記録に戻る" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 4 1.4 1.4L7.8 11H20v2H7.8l5.6 5.6L12 20l-8-8z"/></svg></button>
+          <h1 id="page-title" tabindex="-1">記録</h1>
+        </div>
         <button class="fab" type="button" id="new-entry"><span class="symbol" aria-hidden="true">add</span><span>記録する</span></button>
       </header>
       <div id="page"></div>
     </main>
   </div>
+  <dialog id="navigation-drawer" aria-label="メインメニュー">
+    <div class="drawer-heading">
+      <span class="brand-mark"><span class="symbol" aria-hidden="true">coffee</span></span>
+      <span class="brand-title">喫茶手帖</span>
+      <button type="button" class="icon-button" id="close-menu" aria-label="メニューを閉じる"><span class="symbol" aria-hidden="true">close</span></button>
+    </div>
+    <nav class="navigation" aria-label="画面">
+      <a href="#home"><span class="nav-icon symbol" aria-hidden="true">folder_open</span><span>記録</span></a>
+      <a href="#search"><span class="nav-icon symbol" aria-hidden="true">search</span><span>探す</span></a>
+      <a href="#keep"><span class="nav-icon symbol" aria-hidden="true">bookmark</span><span>お気に入り</span></a>
+      <a href="#settings"><span class="nav-icon symbol" aria-hidden="true">settings</span><span>設定</span></a>
+    </nav>
+  </dialog>
   <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
   <dialog id="confirm" aria-labelledby="confirm-title"></dialog>
   <div id="snackbar" class="snackbar" role="status" aria-live="polite" aria-atomic="true"></div>

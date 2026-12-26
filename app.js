@@ -19,6 +19,11 @@ const confirmSheet = document.querySelector('#confirm');
 const snackbar = document.querySelector('#snackbar');
 const backupInput = document.querySelector('#backup-input');
 const newButton = document.querySelector('#new-entry');
+const drawer = document.querySelector('#navigation-drawer');
+const menuButton = document.querySelector('#menu-button');
+const backButton = document.querySelector('#back-button');
+const closeMenu = document.querySelector('#close-menu');
+let previousRoute = 'home';
 let state;
 let route = 'home';
 let filter = 'all';
@@ -69,9 +74,14 @@ function navigate(moveFocus = true) {
     filter = 'all';
     query = '';
   }
+  if (next === 'settings' && route !== 'settings') previousRoute = route;
   route = next;
-  title.replaceChildren(element('span', { className: route === 'home' ? 'home-title' : '' }, titles[route]));
-  if (route === 'home') title.append(element('span', { className: 'mobile-title' }, '喫茶手帖'));
+  title.textContent = titles[route];
+  const settings = route === 'settings';
+  menuButton.hidden = settings;
+  backButton.hidden = !settings;
+  backButton.setAttribute('aria-label', titles[previousRoute] + 'に戻る');
+  newButton.hidden = settings;
   document.title = titles[route] + ' – 喫茶手帖';
   document.querySelectorAll('.navigation a').forEach(link => {
     if (link.hash === '#' + route) link.setAttribute('aria-current', 'page');
@@ -165,19 +175,15 @@ function renderEntries(focus) {
     const matching = (route === 'search' && terms.length) || filter !== 'all';
     const message = matching ? '該当する記録がありません' : route === 'keep' ? 'お気に入りはまだありません' : '記録はまだありません';
     target.append(element('div', { className: 'empty', role: 'status' },
-      element('span', { className: 'empty-icon' }, symbol(matching ? 'search' : route === 'keep' ? 'bookmark' : 'coffee')),
       element('p', {}, message)));
   }
   const months = groupMonths(entries);
-  let spotlight = route === 'home' && filter === 'all' && sort === 'newest';
   for (const [month, group] of months) {
     const [year, monthNumber] = month.split('-');
-    const featured = spotlight && group.length >= 3 && !!group[0].image;
-    const items = element('div', { className: 'entries' + (featured ? ' featured' : '') });
-    group.forEach((entry, index) => items.append(entryCard(entry, featured && index === 0)));
+    const items = element('div', { className: 'entries' });
+    group.forEach(entry => items.append(entryCard(entry)));
     target.append(element('section', { className: 'month' },
       element('div', { className: 'month-head' }, element('h2', {}, year + '年' + Number(monthNumber) + '月')), items));
-    spotlight = false;
   }
   if (focus) {
     const next = Array.from(target.querySelectorAll('.' + focus.kind)).find(node => node.dataset.entry === focus.id);
@@ -213,8 +219,8 @@ function favoriteButton(entry, className) {
   return control;
 }
 
-function entryCard(entry, featured) {
-  const classes = ['entry', entry.image ? 'with-photo' : '', featured ? 'feature' : ''].filter(Boolean).join(' ');
+function entryCard(entry) {
+  const classes = ['entry', entry.image ? 'with-photo' : ''].filter(Boolean).join(' ');
   const open = element('button', { type: 'button', className: 'entry-open', onclick: () => openDetail(entry.id) }, entry.shop);
   open.dataset.entry = entry.id;
   return element('article', { className: classes },
@@ -288,7 +294,7 @@ function openDetail(id, returnFocus = false) {
     element('div', { className: 'detail-actions' },
       favoriteButton(entry, 'detail-favorite'),
       button('編集', 'edit', () => openComposer(entry), 'tonal'),
-      iconButton('記録を削除', 'delete', () => ask('記録を削除しますか？', entry.shop, '削除', async () => {
+      iconButton('記録を削除', 'delete', () => ask('記録を削除しますか？', entry.shop + 'の記録を削除すると、アプリ内から元に戻せません。', '削除', async () => {
         await commit(draft => { draft.entries = draft.entries.filter(item => item.id !== id); });
         sheet.close();
         title.focus({ preventScroll: true });
@@ -418,7 +424,7 @@ function openComposer(previous) {
         renderEntries();
         openDetail(id, true);
       }
-      toast('記録を保存しました');
+      // 更新された記録が表示されるため追加通知は不要。
     } catch {
       setError('記録を保存できませんでした。');
     } finally {
@@ -486,7 +492,7 @@ function renderSettings() {
     action('バックアップを書き出す', 'download', exportBackup),
     action('バックアップから復元', 'upload', () => backupInput.click()));
   if (state.entries.some(entry => entry.sample)) {
-    list.append(action('サンプルの記録を削除', 'delete', () => ask('サンプルの記録を削除しますか？', '', '削除', async () => {
+    list.append(action('サンプルの記録を削除', 'delete', () => ask('サンプルの記録を削除しますか？', 'サンプルの記録だけが削除されます。アプリ内から元に戻せません。', '削除', async () => {
       await commit(draft => { draft.entries = draft.entries.filter(entry => !entry.sample); });
       render();
       toast('サンプルを削除しました');
@@ -534,6 +540,23 @@ sheet.addEventListener('close', () => {
   const opener = Array.from(page.querySelectorAll('.entry-open')).find(node => node.dataset.entry === id);
   if (id) (opener || title).focus({ preventScroll: true });
 });
+menuButton.addEventListener('click', () => {
+  drawer.showModal();
+  menuButton.setAttribute('aria-expanded', 'true');
+  closeMenu.focus();
+});
+closeMenu.addEventListener('click', () => drawer.close());
+drawer.addEventListener('close', () => {
+  menuButton.setAttribute('aria-expanded', 'false');
+  if (!menuButton.hidden && document.activeElement === document.body) menuButton.focus({ preventScroll: true });
+});
+drawer.addEventListener('click', event => {
+  if (event.target !== drawer) return;
+  const bounds = drawer.getBoundingClientRect();
+  if (event.clientX > bounds.right) drawer.close();
+});
+drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', () => drawer.close()));
+backButton.addEventListener('click', () => { location.hash = previousRoute; });
 window.addEventListener('hashchange', () => navigate());
 newButton.disabled = true;
 newButton.addEventListener('click', () => openComposer());
