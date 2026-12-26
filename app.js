@@ -420,11 +420,17 @@ function openComposer(previous) {
       });
       if (!previous) {
         sheet.close();
-        filter = 'all';
-        sort = 'newest';
+        // Reset only the destination. navigate() must save the unchanged
+        // search/favourites state before switching away from those screens.
         routeStates.delete('home');
         if (route !== 'home') location.hash = 'home';
-        else { render(); window.scrollTo(0, 0); }
+        else {
+          filter = 'all';
+          query = '';
+          sort = 'newest';
+          render();
+          window.scrollTo(0, 0);
+        }
       } else {
         renderEntries();
         openDetail(id, true);
